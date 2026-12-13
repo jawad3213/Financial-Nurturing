@@ -88,11 +88,7 @@ class _MenuHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dependencies = AppScope.of(context);
-    final String fullName =
-        dependencies.authService.currentUser?.userMetadata?['full_name']
-            as String? ??
-        dependencies.authService.currentUser?.email ??
-        'Utilisateur';
+    final String fullName = dependencies.authViewModel.displayName;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
@@ -136,7 +132,7 @@ class _MenuHeader extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     StreamBuilder<List<Account>>(
-                      stream: dependencies.accountController.watchAccounts(),
+                      stream: dependencies.accountViewModel.watchAccounts(),
                       builder:
                           (
                             BuildContext context,

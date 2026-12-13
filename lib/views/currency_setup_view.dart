@@ -36,7 +36,7 @@ class _CurrencySetupViewState extends State<CurrencySetupView> {
     if (_initialized) {
       return;
     }
-    final onboarding = AppScope.of(context).onboardingController;
+    final onboarding = AppScope.of(context).onboardingViewModel;
     onboarding.prepareForCurrentUser();
     _selectedCode = onboarding.currencyCode;
     _initialized = true;
@@ -112,7 +112,7 @@ class _CurrencySetupViewState extends State<CurrencySetupView> {
                             setState(() => _selectedCode = currency.code);
                             AppScope.of(
                               context,
-                            ).onboardingController.setCurrency(currency.code);
+                            ).onboardingViewModel.setCurrency(currency.code);
                           },
                         );
                       },
@@ -151,7 +151,7 @@ class _CurrencySetupViewState extends State<CurrencySetupView> {
                 onPressed: () {
                   AppScope.of(
                     context,
-                  ).onboardingController.setCurrency(_selectedCode);
+                  ).onboardingViewModel.setCurrency(_selectedCode);
                   Navigator.of(context).pushNamed('/primary-balance');
                 },
                 style: FilledButton.styleFrom(

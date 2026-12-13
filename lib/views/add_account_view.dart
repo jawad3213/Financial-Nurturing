@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../controllers/add_account_controller.dart';
+import '../view_models/add_account_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 import 'widgets/app_menu_button.dart';
@@ -62,18 +62,14 @@ class _AddAccountViewState extends State<AddAccountView> {
   );
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
-  late AddAccountController _controller;
+  late AddAccountViewModel _viewModel;
   bool _initialized = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_initialized) return;
-    final dependencies = AppScope.of(context);
-    _controller = AddAccountController(
-      authService: dependencies.authService,
-      accountRepository: dependencies.accountRepository,
-    );
+    _viewModel = AppScope.of(context).createAddAccountViewModel();
     _initialized = true;
   }
 
@@ -82,13 +78,13 @@ class _AddAccountViewState extends State<AddAccountView> {
     _balanceController.dispose();
     _nameController.dispose();
     _noteController.dispose();
-    _controller.dispose();
+    _viewModel.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    final bool created = await _controller.submit(
+    final bool created = await _viewModel.submit(
       name: _nameController.text,
       balanceText: _balanceController.text,
     );
@@ -97,7 +93,7 @@ class _AddAccountViewState extends State<AddAccountView> {
       Navigator.of(context).pop();
       return;
     }
-    final String? message = _controller.errorMessage;
+    final String? message = _viewModel.errorMessage;
     if (message != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
@@ -134,7 +130,7 @@ class _AddAccountViewState extends State<AddAccountView> {
                     for (int index = 0; index < _colors.length; index++)
                       _ColorChoice(
                         color: _colors[index],
-                        selected: index == _controller.selectedColorIndex,
+                        selected: index == _viewModel.selectedColorIndex,
                         onTap: () => Navigator.of(context).pop(index),
                       ),
                   ],
@@ -146,14 +142,14 @@ class _AddAccountViewState extends State<AddAccountView> {
       },
     );
     if (selectedIndex != null) {
-      _controller.selectColor(selectedIndex);
+      _viewModel.selectColor(selectedIndex);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _controller,
+      listenable: _viewModel,
       builder: (BuildContext context, Widget? child) {
         return Scaffold(
           backgroundColor: _pageBackground,
@@ -174,13 +170,13 @@ class _AddAccountViewState extends State<AddAccountView> {
                 children: <Widget>[
                   _BalanceInput(
                     controller: _balanceController,
-                    currencyCode: _controller.currencyCode,
+                    currencyCode: _viewModel.currencyCode,
                   ),
                   const SizedBox(height: 36),
                   _NameInput(
                     controller: _nameController,
-                    errorText: _controller.nameError,
-                    onChanged: (_) => _controller.clearNameError(),
+                    errorText: _viewModel.nameError,
+                    onChanged: (_) => _viewModel.clearNameError(),
                   ),
                   const SizedBox(height: 30),
                   const _SectionLabel('Icônes'),
@@ -197,14 +193,14 @@ class _AddAccountViewState extends State<AddAccountView> {
                         ),
                     itemBuilder: (BuildContext context, int index) {
                       final bool selected =
-                          index == _controller.selectedIconIndex;
+                          index == _viewModel.selectedIconIndex;
                       return Semantics(
                         button: true,
                         selected: selected,
                         label: 'Icône de compte ${index + 1}',
                         child: InkWell(
                           customBorder: const CircleBorder(),
-                          onTap: () => _controller.selectIcon(index),
+                          onTap: () => _viewModel.selectIcon(index),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 180),
                             decoration: BoxDecoration(
@@ -234,19 +230,19 @@ class _AddAccountViewState extends State<AddAccountView> {
                       for (int index = 0; index < _visibleColorCount; index++)
                         _ColorChoice(
                           color: _colors[index],
-                          selected: index == _controller.selectedColorIndex,
-                          onTap: () => _controller.selectColor(index),
+                          selected: index == _viewModel.selectedColorIndex,
+                          onTap: () => _viewModel.selectColor(index),
                         ),
                       _ColorChoice(
                         color:
-                            _controller.selectedColorIndex >= _visibleColorCount
-                            ? _colors[_controller.selectedColorIndex]
+                            _viewModel.selectedColorIndex >= _visibleColorCount
+                            ? _colors[_viewModel.selectedColorIndex]
                             : _iconBackground,
                         selected:
-                            _controller.selectedColorIndex >=
+                            _viewModel.selectedColorIndex >=
                             _visibleColorCount,
                         icon:
-                            _controller.selectedColorIndex >= _visibleColorCount
+                            _viewModel.selectedColorIndex >= _visibleColorCount
                             ? Icons.check_rounded
                             : Icons.add_rounded,
                         onTap: _showMoreColors,
@@ -260,7 +256,7 @@ class _AddAccountViewState extends State<AddAccountView> {
                     alignment: Alignment.centerLeft,
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
-                        value: _controller.currencyCode,
+                        value: _viewModel.currencyCode,
                         dropdownColor: const Color(0xFF27301A),
                         iconEnabledColor: _accent,
                         style: const TextStyle(
@@ -278,7 +274,7 @@ class _AddAccountViewState extends State<AddAccountView> {
                             .toList(),
                         onChanged: (String? value) {
                           if (value != null) {
-                            _controller.selectCurrency(value);
+                            _viewModel.selectCurrency(value);
                           }
                         },
                       ),
@@ -292,8 +288,8 @@ class _AddAccountViewState extends State<AddAccountView> {
                       style: TextStyle(color: Colors.white, fontSize: 15),
                     ),
                     activeTrackColor: _accent,
-                    value: _controller.excludeFromTotal,
-                    onChanged: _controller.setExcludeFromTotal,
+                    value: _viewModel.excludeFromTotal,
+                    onChanged: _viewModel.setExcludeFromTotal,
                   ),
                   const SizedBox(height: 18),
                   const _SectionLabel('Note'),
@@ -337,7 +333,7 @@ class _AddAccountViewState extends State<AddAccountView> {
                     width: double.infinity,
                     height: 52,
                     child: FilledButton(
-                      onPressed: _controller.isSaving ? null : _submit,
+                      onPressed: _viewModel.isSaving ? null : _submit,
                       style: FilledButton.styleFrom(
                         backgroundColor: _buttonColor,
                         disabledBackgroundColor: _buttonColor.withValues(
@@ -346,7 +342,7 @@ class _AddAccountViewState extends State<AddAccountView> {
                         foregroundColor: const Color(0xFFE2C45F),
                         shape: const StadiumBorder(),
                       ),
-                      child: _controller.isSaving
+                      child: _viewModel.isSaving
                           ? const SizedBox.square(
                               dimension: 22,
                               child: CircularProgressIndicator(

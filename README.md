@@ -67,7 +67,7 @@
 4. [Exécution du projet](#-exécution-du-projet)
 5. [Configuration Supabase](#-configuration-supabase)
 6. [Configuration Android (release)](#-configuration-android-release)
-7. [Architecture MVC](#-architecture-mvc)
+7. [Architecture MVVM](#-architecture-mvvm)
 8. [Structure des dossiers](#-structure-des-dossiers)
 9. [Dépendances principales](#-dépendances-principales)
 10. [Design System](#-design-system)
@@ -238,9 +238,9 @@ Pour générer un APK signé (release), un keystore est requis.
 
 ---
 
-## 🏗️ Architecture MVC
+## 🏗️ Architecture MVVM
 
-L'application suit une architecture **MVC (Modèle – Vue – Contrôleur)** stricte, appliquée à travers l'ensemble du projet conformément à la règle définie dans `AGENTS.md`.
+L'application suit une architecture **MVVM (Modèle – Vue – VueModèle)** stricte, appliquée à travers l'ensemble du projet conformément à la règle définie dans `AGENTS.md`.
 
 ### Principe général
 
@@ -253,16 +253,16 @@ L'application suit une architecture **MVC (Modèle – Vue – Contrôleur)** st
 ┌─────────────────────────────────────────────────────────────┐
 │  VUE  (lib/views/)                                           │
 │  • Widgets Flutter purs                                      │
-│  • Affiche les données, délègue les actions au contrôleur    │
-│  • Écoute le contrôleur via ChangeNotifier / ListenableBuilder│
+│  • Affiche l'état exposé par le ViewModel                    │
+│  • S'abonne au ViewModel via ListenableBuilder (data binding)│
 └────────────────────────┬────────────────────────────────────┘
-                         │ appelle des méthodes
-                         ▼
+                         │ actions utilisateur  ▲ état observé
+                         ▼                      │
 ┌─────────────────────────────────────────────────────────────┐
-│  CONTRÔLEUR  (lib/controllers/)                              │
-│  • Orchestre l'état et la logique métier de l'UI             │
+│  VIEWMODEL  (lib/view_models/)                               │
+│  • ChangeNotifier : expose l'état de l'écran                 │
 │  • Appelle les Repositories pour lire/écrire les données     │
-│  • Notifie les Vues des changements d'état                   │
+│  • Aucune dépendance aux widgets ni au BuildContext          │
 └────────────────────────┬────────────────────────────────────┘
                          │ lit/écrit
                          ▼
@@ -329,28 +329,29 @@ Contient uniquement les **widgets Flutter** responsables du rendu :
 | `calculator_view.dart` | Calculatrice intégrée pour la saisie de montants |
 | `disable_ads_view.dart` | Écran de désactivation des publicités |
 
-### Couche Contrôleur (`lib/controllers/`)
+### Couche ViewModel (`lib/view_models/`)
 
-Chaque contrôleur est un `ChangeNotifier` qui orchestre un domaine fonctionnel :
+Chaque ViewModel est un `ChangeNotifier` qui expose l'état d'un domaine fonctionnel aux Vues :
 
-| Contrôleur | Responsabilité |
+| ViewModel | Responsabilité |
 |---|---|
-| `app_bootstrap_controller.dart` | Initialisation globale : état d'auth, onboarding, récupération de mot de passe |
-| `auth_controller.dart` | Connexion, inscription, déconnexion, OAuth Google |
-| `dashboard_controller.dart` | Chargement des données du tableau de bord (soldes, résumés par période) |
-| `transaction_controller.dart` | Ajout, suppression et filtrage des transactions |
-| `account_controller.dart` | Gestion des comptes bancaires de l'utilisateur |
-| `category_controller.dart` | Création, modification et suppression des catégories |
-| `onboarding_controller.dart` | Progression de l'onboarding (devise → solde → bienvenue) |
-| `reminder_controller.dart` | Gestion des rappels et paiements récurrents |
-| `transfer_controller.dart` | Transferts entre comptes |
-| `graphiques_controller.dart` | Agrégation des données pour les graphiques |
-| `settings_controller.dart` | Déconnexion, suppression des données locales |
-| `calculator_controller.dart` | Logique de la calculatrice (opérations, affichage) |
+| `app_bootstrap_view_model.dart` | Initialisation globale : état d'auth, onboarding, récupération de mot de passe |
+| `auth_view_model.dart` | Connexion, inscription, déconnexion, OAuth Google, nom de l'utilisateur |
+| `dashboard_view_model.dart` | Chargement des données du tableau de bord (soldes, résumés par période) |
+| `transaction_view_model.dart` | Ajout, suppression et filtrage des transactions |
+| `account_view_model.dart` | Gestion des comptes bancaires de l'utilisateur |
+| `add_account_view_model.dart` | Formulaire de création de compte (validation, couleur, icône) |
+| `category_view_model.dart` | Création, modification et suppression des catégories |
+| `onboarding_view_model.dart` | Progression de l'onboarding (devise → solde → bienvenue) |
+| `reminder_view_model.dart` | Gestion des rappels et paiements récurrents |
+| `transfer_view_model.dart` | Transferts entre comptes |
+| `graphiques_view_model.dart` | Agrégation des données pour les graphiques |
+| `settings_view_model.dart` | Déconnexion, suppression des données locales |
+| `calculator_view_model.dart` | Logique de la calculatrice (opérations, affichage) |
 
 ### Couche Services (`lib/services/`)
 
-Les services sont des abstractions d'infrastructure utilisées par les repositories et contrôleurs :
+Les services sont des abstractions d'infrastructure utilisées par les repositories et ViewModels :
 
 | Service | Rôle |
 |---|---|
@@ -388,7 +389,7 @@ flutter_project/
 │   ├── views/                       # VUE : widgets Flutter uniquement
 │   │   ├── widgets/                 # Composants réutilisables
 │   │   └── *.dart                   # Écrans de l'application
-│   ├── controllers/                 # CONTRÔLEUR : logique métier + état UI
+│   ├── view_models/                 # VIEWMODEL : état UI + actions utilisateur
 │   │   └── *.dart
 │   ├── services/                    # Services d'infrastructure
 │   │   ├── local/                   # SQLite / Drift

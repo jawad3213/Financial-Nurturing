@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'controllers/account_controller.dart';
-import 'controllers/app_bootstrap_controller.dart';
-import 'controllers/auth_controller.dart';
-import 'controllers/category_controller.dart';
-import 'controllers/dashboard_controller.dart';
-import 'controllers/onboarding_controller.dart';
-import 'controllers/graphiques_controller.dart';
-import 'controllers/reminder_controller.dart';
-import 'controllers/settings_controller.dart';
-import 'controllers/transaction_controller.dart';
-import 'controllers/transfer_controller.dart';
+import 'view_models/account_view_model.dart';
+import 'view_models/app_bootstrap_view_model.dart';
+import 'view_models/auth_view_model.dart';
+import 'view_models/category_view_model.dart';
+import 'view_models/dashboard_view_model.dart';
+import 'view_models/onboarding_view_model.dart';
+import 'view_models/graphiques_view_model.dart';
+import 'view_models/reminder_view_model.dart';
+import 'view_models/settings_view_model.dart';
+import 'view_models/transaction_view_model.dart';
+import 'view_models/transfer_view_model.dart';
 import 'core/bootstrap/app_dependencies.dart';
 import 'core/bootstrap/app_scope.dart';
 import 'core/config/app_environment.dart';
@@ -62,7 +62,7 @@ Future<void> main() async {
     );
 
     final AppDependencies dependencies = await _buildDependencies();
-    await dependencies.appBootstrapController.initialize();
+    await dependencies.appBootstrapViewModel.initialize();
     runApp(MyApp(dependencies: dependencies));
   } catch (error) {
     runApp(BootstrapFailureApp(error: error));
@@ -123,50 +123,50 @@ Future<AppDependencies> _buildDependencies() async {
   );
 
   // ── Controllers ─────────────────────────────────────────────────────
-  final AppBootstrapController appBootstrapController = AppBootstrapController(
+  final AppBootstrapViewModel appBootstrapViewModel = AppBootstrapViewModel(
     repository: bootstrapRepository,
     authService: authService,
   );
-  final AuthController authController = AuthController(
+  final AuthViewModel authViewModel = AuthViewModel(
     authService: authService,
-    appBootstrapController: appBootstrapController,
+    appBootstrapViewModel: appBootstrapViewModel,
   );
-  final DashboardController dashboardController = DashboardController(
+  final DashboardViewModel dashboardViewModel = DashboardViewModel(
     authService: authService,
     accountRepository: accountRepository,
     categoryRepository: categoryRepository,
     entryRepository: financialEntryRepository,
   );
-  final TransactionController transactionController = TransactionController(
+  final TransactionViewModel transactionViewModel = TransactionViewModel(
     authService: authService,
     entryRepository: financialEntryRepository,
   );
-  final AccountController accountController = AccountController(
+  final AccountViewModel accountViewModel = AccountViewModel(
     authService: authService,
     accountRepository: accountRepository,
   );
-  final CategoryController categoryController = CategoryController(
+  final CategoryViewModel categoryViewModel = CategoryViewModel(
     authService: authService,
     categoryRepository: categoryRepository,
   );
-  final OnboardingController onboardingController = OnboardingController(
+  final OnboardingViewModel onboardingViewModel = OnboardingViewModel(
     authService: authService,
     onboardingRepository: onboardingRepository,
   );
-  final ReminderController reminderController = ReminderController(
+  final ReminderViewModel reminderViewModel = ReminderViewModel(
     authService: authService,
     reminderRepository: reminderRepository,
   );
-  final TransferController transferController = TransferController(
+  final TransferViewModel transferViewModel = TransferViewModel(
     authService: authService,
     transferRepository: transferRepository,
   );
-  final GraphiquesController graphiquesController = GraphiquesController(
+  final GraphiquesViewModel graphiquesViewModel = GraphiquesViewModel(
     authService: authService,
     accountRepository: accountRepository,
     entryRepository: financialEntryRepository,
   );
-  final SettingsController settingsController = SettingsController(
+  final SettingsViewModel settingsViewModel = SettingsViewModel(
     authService: authService,
     localDatabaseService: localDatabaseService,
     syncService: syncService,
@@ -186,17 +186,17 @@ Future<AppDependencies> _buildDependencies() async {
     onboardingRepository: onboardingRepository,
     reminderRepository: reminderRepository,
     transferRepository: transferRepository,
-    appBootstrapController: appBootstrapController,
-    authController: authController,
-    dashboardController: dashboardController,
-    transactionController: transactionController,
-    accountController: accountController,
-    categoryController: categoryController,
-    onboardingController: onboardingController,
-    reminderController: reminderController,
-    transferController: transferController,
-    graphiquesController: graphiquesController,
-    settingsController: settingsController,
+    appBootstrapViewModel: appBootstrapViewModel,
+    authViewModel: authViewModel,
+    dashboardViewModel: dashboardViewModel,
+    transactionViewModel: transactionViewModel,
+    accountViewModel: accountViewModel,
+    categoryViewModel: categoryViewModel,
+    onboardingViewModel: onboardingViewModel,
+    reminderViewModel: reminderViewModel,
+    transferViewModel: transferViewModel,
+    graphiquesViewModel: graphiquesViewModel,
+    settingsViewModel: settingsViewModel,
   );
 }
 
@@ -210,14 +210,14 @@ class MyApp extends StatelessWidget {
     return AppScope(
       dependencies: dependencies,
       child: ListenableBuilder(
-        listenable: dependencies.appBootstrapController,
+        listenable: dependencies.appBootstrapViewModel,
         builder: (BuildContext context, Widget? child) {
           final bool authenticated =
-              dependencies.appBootstrapController.isAuthenticated;
+              dependencies.appBootstrapViewModel.isAuthenticated;
           final bool onboardingRequired =
-              dependencies.appBootstrapController.onboardingRequired;
+              dependencies.appBootstrapViewModel.onboardingRequired;
           final bool passwordRecoveryRequired =
-              dependencies.appBootstrapController.passwordRecoveryRequired;
+              dependencies.appBootstrapViewModel.passwordRecoveryRequired;
           return MaterialApp(
             key: ValueKey<String>(
               '$authenticated:$onboardingRequired:$passwordRecoveryRequired',
@@ -257,7 +257,7 @@ class MyApp extends StatelessWidget {
                   !blocked &&
                   AuthGuard.requiresCompletedOnboarding(settings.name) &&
                   (onboardingRequired ||
-                      dependencies.authController.onboardingRequired);
+                      dependencies.authViewModel.onboardingRequired);
               final WidgetBuilder builder = blocked
                   ? (_) => const AuthLandingView()
                   : onboardingBlocked
@@ -275,13 +275,13 @@ class MyApp extends StatelessWidget {
   }
 
   Widget _initialView(AppDependencies dependencies) {
-    if (dependencies.appBootstrapController.passwordRecoveryRequired) {
+    if (dependencies.appBootstrapViewModel.passwordRecoveryRequired) {
       return const ResetPasswordView();
     }
-    if (!dependencies.appBootstrapController.isAuthenticated) {
+    if (!dependencies.appBootstrapViewModel.isAuthenticated) {
       return const AuthLandingView();
     }
-    if (dependencies.appBootstrapController.onboardingRequired) {
+    if (dependencies.appBootstrapViewModel.onboardingRequired) {
       return const CurrencySetupView();
     }
     return const DashboardView();

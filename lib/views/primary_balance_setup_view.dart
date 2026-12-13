@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/onboarding_controller.dart';
+import '../view_models/onboarding_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 import '../models/onboarding_data.dart';
@@ -38,9 +38,9 @@ class _PrimaryBalanceSetupViewState extends State<PrimaryBalanceSetupView> {
 
   @override
   Widget build(BuildContext context) {
-    final OnboardingController onboarding = AppScope.of(
+    final OnboardingViewModel onboarding = AppScope.of(
       context,
-    ).onboardingController;
+    ).onboardingViewModel;
 
     return ListenableBuilder(
       listenable: onboarding,
@@ -170,7 +170,7 @@ class _PrimaryBalanceSetupViewState extends State<PrimaryBalanceSetupView> {
     );
   }
 
-  Future<void> _completeOnboarding(OnboardingController onboarding) async {
+  Future<void> _completeOnboarding(OnboardingViewModel onboarding) async {
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
@@ -195,8 +195,8 @@ class _PrimaryBalanceSetupViewState extends State<PrimaryBalanceSetupView> {
     }
 
     final dependencies = AppScope.of(context);
-    dependencies.authController.markOnboardingCompleted();
-    dependencies.appBootstrapController.markOnboardingCompleted();
+    dependencies.authViewModel.markOnboardingCompleted();
+    dependencies.appBootstrapViewModel.markOnboardingCompleted();
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil('/dashboard', (route) => false);

@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 
 enum CalculatorOperation { add, subtract, multiply, divide }
 
-class CalculatorController extends ChangeNotifier {
-  CalculatorController({double? initialValue}) {
+class CalculatorViewModel extends ChangeNotifier {
+  CalculatorViewModel({double? initialValue}) {
     if (initialValue != null && initialValue.isFinite) {
       _display = _format(initialValue);
     }

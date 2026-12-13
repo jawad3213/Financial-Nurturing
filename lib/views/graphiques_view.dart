@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../controllers/graphiques_controller.dart';
+import '../view_models/graphiques_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import 'widgets/app_drawer.dart';
 import 'widgets/app_menu_button.dart';
@@ -26,14 +26,14 @@ class _GraphiquesViewState extends State<GraphiquesView> {
       return;
     }
     _initialized = true;
-    AppScope.of(context).graphiquesController.loadYear();
+    AppScope.of(context).graphiquesViewModel.loadYear();
   }
 
   @override
   Widget build(BuildContext context) {
-    final GraphiquesController controller = AppScope.of(
+    final GraphiquesViewModel viewModel = AppScope.of(
       context,
-    ).graphiquesController;
+    ).graphiquesViewModel;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -42,18 +42,18 @@ class _GraphiquesViewState extends State<GraphiquesView> {
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
-          listenable: controller,
+          listenable: viewModel,
           builder: (BuildContext context, Widget? child) {
             return Column(
               children: <Widget>[
                 _GraphHeader(
-                  controller: controller,
+                  viewModel: viewModel,
                   onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
                   onTransactionsTap: () =>
                       Navigator.of(context).pushNamed('/transactions'),
                 ),
                 Expanded(
-                  child: controller.isLoading
+                  child: viewModel.isLoading
                       ? const Center(
                           child: CircularProgressIndicator(
                             color: _GraphColors.mint,
@@ -61,7 +61,7 @@ class _GraphiquesViewState extends State<GraphiquesView> {
                         )
                       : Padding(
                           padding: const EdgeInsets.fromLTRB(10, 12, 10, 18),
-                          child: _GraphPanel(controller: controller),
+                          child: _GraphPanel(viewModel: viewModel),
                         ),
                 ),
               ],
@@ -75,12 +75,12 @@ class _GraphiquesViewState extends State<GraphiquesView> {
 
 class _GraphHeader extends StatelessWidget {
   const _GraphHeader({
-    required this.controller,
+    required this.viewModel,
     required this.onMenuTap,
     required this.onTransactionsTap,
   });
 
-  final GraphiquesController controller;
+  final GraphiquesViewModel viewModel;
   final VoidCallback onMenuTap;
   final VoidCallback onTransactionsTap;
 
@@ -100,15 +100,15 @@ class _GraphHeader extends StatelessWidget {
           ),
         ),
       ],
-      bottom: _EntryFilterTabs(controller: controller),
+      bottom: _EntryFilterTabs(viewModel: viewModel),
     );
   }
 }
 
 class _EntryFilterTabs extends StatelessWidget {
-  const _EntryFilterTabs({required this.controller});
+  const _EntryFilterTabs({required this.viewModel});
 
-  final GraphiquesController controller;
+  final GraphiquesViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -116,18 +116,18 @@ class _EntryFilterTabs extends StatelessWidget {
       children: <Widget>[
         _HeaderTab(
           label: 'GÉNÉRAL',
-          selected: controller.entryFilter == GraphEntryFilter.general,
-          onTap: () => controller.setEntryFilter(GraphEntryFilter.general),
+          selected: viewModel.entryFilter == GraphEntryFilter.general,
+          onTap: () => viewModel.setEntryFilter(GraphEntryFilter.general),
         ),
         _HeaderTab(
           label: 'DÉPENSES',
-          selected: controller.entryFilter == GraphEntryFilter.expenses,
-          onTap: () => controller.setEntryFilter(GraphEntryFilter.expenses),
+          selected: viewModel.entryFilter == GraphEntryFilter.expenses,
+          onTap: () => viewModel.setEntryFilter(GraphEntryFilter.expenses),
         ),
         _HeaderTab(
           label: 'REVENUS',
-          selected: controller.entryFilter == GraphEntryFilter.income,
-          onTap: () => controller.setEntryFilter(GraphEntryFilter.income),
+          selected: viewModel.entryFilter == GraphEntryFilter.income,
+          onTap: () => viewModel.setEntryFilter(GraphEntryFilter.income),
         ),
       ],
     );
@@ -179,9 +179,9 @@ class _HeaderTab extends StatelessWidget {
 }
 
 class _GraphPanel extends StatelessWidget {
-  const _GraphPanel({required this.controller});
+  const _GraphPanel({required this.viewModel});
 
-  final GraphiquesController controller;
+  final GraphiquesViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -194,15 +194,15 @@ class _GraphPanel extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          _GroupingTabs(controller: controller),
+          _GroupingTabs(viewModel: viewModel),
           Expanded(
             child: _BarChart(
-              points: controller.points,
-              filter: controller.entryFilter,
-              year: controller.year,
+              points: viewModel.points,
+              filter: viewModel.entryFilter,
+              year: viewModel.year,
             ),
           ),
-          _YearNavigator(controller: controller),
+          _YearNavigator(viewModel: viewModel),
         ],
       ),
     );
@@ -210,9 +210,9 @@ class _GraphPanel extends StatelessWidget {
 }
 
 class _GroupingTabs extends StatelessWidget {
-  const _GroupingTabs({required this.controller});
+  const _GroupingTabs({required this.viewModel});
 
-  final GraphiquesController controller;
+  final GraphiquesViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -226,10 +226,10 @@ class _GroupingTabs extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(6, 5, 6, 0),
       child: Row(
         children: items.map(((GraphGrouping, String) item) {
-          final bool selected = controller.grouping == item.$1;
+          final bool selected = viewModel.grouping == item.$1;
           return Expanded(
             child: InkWell(
-              onTap: () => controller.setGrouping(item.$1),
+              onTap: () => viewModel.setGrouping(item.$1),
               child: Container(
                 height: 42,
                 alignment: Alignment.center,
@@ -314,9 +314,9 @@ class _BarChart extends StatelessWidget {
 }
 
 class _YearNavigator extends StatelessWidget {
-  const _YearNavigator({required this.controller});
+  const _YearNavigator({required this.viewModel});
 
-  final GraphiquesController controller;
+  final GraphiquesViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -326,7 +326,7 @@ class _YearNavigator extends StatelessWidget {
         children: <Widget>[
           IconButton(
             tooltip: 'Année précédente',
-            onPressed: controller.previousYear,
+            onPressed: viewModel.previousYear,
             icon: const Icon(
               Icons.chevron_left_rounded,
               color: _GraphColors.text,
@@ -335,7 +335,7 @@ class _YearNavigator extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              '${controller.year}',
+              '${viewModel.year}',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: _GraphColors.year,
@@ -346,7 +346,7 @@ class _YearNavigator extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Année suivante',
-            onPressed: controller.nextYear,
+            onPressed: viewModel.nextYear,
             icon: const Icon(
               Icons.chevron_right_rounded,
               color: _GraphColors.text,

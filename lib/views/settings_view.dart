@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/settings_controller.dart';
+import '../view_models/settings_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 import 'widgets/app_drawer.dart';
@@ -20,9 +20,9 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   Widget build(BuildContext context) {
-    final SettingsController controller = AppScope.of(
+    final SettingsViewModel viewModel = AppScope.of(
       context,
-    ).settingsController;
+    ).settingsViewModel;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -39,29 +39,29 @@ class _SettingsViewState extends State<SettingsView> {
           ),
           Expanded(
             child: ListenableBuilder(
-              listenable: controller,
+              listenable: viewModel,
               builder: (BuildContext context, Widget? child) {
                 return ListView(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   children: <Widget>[
-                    if (controller.errorMessage != null)
+                    if (viewModel.errorMessage != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                         child: Text(
-                          controller.errorMessage!,
+                          viewModel.errorMessage!,
                           style: const TextStyle(color: AppColors.error),
                         ),
                       ),
                     ListTile(
                       leading: const Icon(Icons.sync_rounded),
                       title: const Text('Synchroniser maintenant'),
-                      trailing: controller.isLoading
+                      trailing: viewModel.isLoading
                           ? const CircularProgressIndicator(strokeWidth: 2)
                           : const Icon(Icons.chevron_right_rounded),
-                      onTap: controller.isLoading
+                      onTap: viewModel.isLoading
                           ? null
                           : () async {
-                              final bool synced = await controller.syncNow();
+                              final bool synced = await viewModel.syncNow();
                               if (context.mounted && synced) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
@@ -77,17 +77,17 @@ class _SettingsViewState extends State<SettingsView> {
                       subtitle: const Text(
                         'Les donnees distantes seront rechargees au prochain sync.',
                       ),
-                      onTap: controller.isLoading
+                      onTap: viewModel.isLoading
                           ? null
-                          : () => _confirmClear(context, controller),
+                          : () => _confirmClear(context, viewModel),
                     ),
                     ListTile(
                       leading: const Icon(Icons.logout_rounded),
                       title: const Text('Se deconnecter'),
-                      onTap: controller.isLoading
+                      onTap: viewModel.isLoading
                           ? null
                           : () async {
-                              final bool signedOut = await controller.signOut();
+                              final bool signedOut = await viewModel.signOut();
                               if (context.mounted && signedOut) {
                                 Navigator.of(context).pushNamedAndRemoveUntil(
                                   '/auth',
@@ -108,7 +108,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   Future<void> _confirmClear(
     BuildContext context,
-    SettingsController controller,
+    SettingsViewModel viewModel,
   ) async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
@@ -132,7 +132,7 @@ class _SettingsViewState extends State<SettingsView> {
       ),
     );
     if (confirmed == true) {
-      final bool cleared = await controller.clearLocalData();
+      final bool cleared = await viewModel.clearLocalData();
       if (context.mounted && cleared) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Donnees locales effacees.')),

@@ -6,8 +6,8 @@ import '../models/transaction_photo_draft.dart';
 import '../services/supabase/supabase_auth_service.dart';
 
 /// Manages the add-transaction and transaction-list features.
-class TransactionController extends ChangeNotifier {
-  TransactionController({
+class TransactionViewModel extends ChangeNotifier {
+  TransactionViewModel({
     required SupabaseAuthService authService,
     required FinancialEntryRepository entryRepository,
   }) : _authService = authService,

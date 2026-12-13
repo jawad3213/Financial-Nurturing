@@ -20,7 +20,7 @@ class _AddCategoryPickerViewState extends State<AddCategoryPickerView> {
 
   @override
   Widget build(BuildContext context) {
-    final categoryController = AppScope.of(context).categoryController;
+    final categoryViewModel = AppScope.of(context).categoryViewModel;
 
     return Scaffold(
       backgroundColor: const Color(0xFF11140C),
@@ -62,7 +62,7 @@ class _AddCategoryPickerViewState extends State<AddCategoryPickerView> {
           ),
           Expanded(
             child: StreamBuilder<List<db.Category>>(
-              stream: categoryController.watchCategories(
+              stream: categoryViewModel.watchCategories(
                 _isExpense ? 'expense' : 'income',
               ),
               builder:

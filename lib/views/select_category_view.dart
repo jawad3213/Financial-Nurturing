@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/category_controller.dart';
+import '../view_models/category_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 import '../core/utils/color_utils.dart';
@@ -22,9 +22,9 @@ class SelectCategoryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final CategoryController controller = AppScope.of(
+    final CategoryViewModel viewModel = AppScope.of(
       context,
-    ).categoryController;
+    ).categoryViewModel;
 
     return Scaffold(
       backgroundColor: const Color(0xFF11140C),
@@ -39,7 +39,7 @@ class SelectCategoryView extends StatelessWidget {
           ),
           Expanded(
             child: StreamBuilder<List<db.Category>>(
-              stream: controller.watchCategories(entryType),
+              stream: viewModel.watchCategories(entryType),
               builder:
                   (
                     BuildContext context,

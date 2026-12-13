@@ -11,8 +11,8 @@ import '../services/supabase/supabase_auth_service.dart';
 
 /// Aggregates dashboard data: total balance, period expenses/income,
 /// category breakdown, and the selected time filter.
-class DashboardController extends ChangeNotifier {
-  DashboardController({
+class DashboardViewModel extends ChangeNotifier {
+  DashboardViewModel({
     required SupabaseAuthService authService,
     required AccountRepository accountRepository,
     required CategoryRepository categoryRepository,

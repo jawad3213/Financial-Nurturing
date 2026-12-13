@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../controllers/auth_controller.dart';
+import '../view_models/auth_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 import 'widgets/auth_layout.dart';
@@ -50,7 +50,7 @@ class _SignupViewState extends State<SignupView> {
       return;
     }
 
-    final AuthController auth = AppScope.of(context).authController;
+    final AuthViewModel auth = AppScope.of(context).authViewModel;
     await auth.signUp(
       fullName: _nameController.text.trim(),
       email: _emailController.text.trim(),
@@ -100,7 +100,7 @@ class _SignupViewState extends State<SignupView> {
   }
 
   Future<void> _signInWithGoogle() async {
-    final AuthController auth = AppScope.of(context).authController;
+    final AuthViewModel auth = AppScope.of(context).authViewModel;
     await auth.signInWithGoogle();
     if (!mounted) {
       return;
@@ -123,7 +123,7 @@ class _SignupViewState extends State<SignupView> {
   Widget build(BuildContext context) {
     final passwordStrength = _passwordStrength(_passwordController.text);
 
-    final AuthController auth = AppScope.of(context).authController;
+    final AuthViewModel auth = AppScope.of(context).authViewModel;
 
     return ListenableBuilder(
       listenable: auth,

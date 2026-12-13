@@ -5,8 +5,8 @@ import '../models/repositories/category_repository.dart';
 import '../services/supabase/supabase_auth_service.dart';
 
 /// Manages category CRUD and default seeding.
-class CategoryController extends ChangeNotifier {
-  CategoryController({
+class CategoryViewModel extends ChangeNotifier {
+  CategoryViewModel({
     required SupabaseAuthService authService,
     required CategoryRepository categoryRepository,
   }) : _authService = authService,

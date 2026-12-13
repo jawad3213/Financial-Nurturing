@@ -6,8 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/repositories/bootstrap_repository.dart';
 import '../services/supabase/supabase_auth_service.dart';
 
-class AppBootstrapController extends ChangeNotifier {
-  AppBootstrapController({
+class AppBootstrapViewModel extends ChangeNotifier {
+  AppBootstrapViewModel({
     required BootstrapRepository repository,
     required SupabaseAuthService authService,
   }) : _repository = repository,

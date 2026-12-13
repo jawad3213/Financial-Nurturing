@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/account_controller.dart';
+import '../view_models/account_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 import '../models/app_database.dart';
@@ -22,22 +22,22 @@ class _AccountsViewState extends State<AccountsView> {
 
   @override
   Widget build(BuildContext context) {
-    final AccountController controller = AppScope.of(context).accountController;
+    final AccountViewModel viewModel = AppScope.of(context).accountViewModel;
 
     return ListenableBuilder(
-      listenable: controller,
+      listenable: viewModel,
       builder: (BuildContext context, Widget? child) => Scaffold(
         key: _scaffoldKey,
         drawer: const AppDrawer(selectedItem: 'Comptes'),
         backgroundColor: AppColors.background,
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         floatingActionButton: FloatingActionButton(
-          onPressed: controller.isLoading
+          onPressed: viewModel.isLoading
               ? null
               : () => Navigator.of(context).pushNamed('/add-account'),
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
-          child: controller.isLoading
+          child: viewModel.isLoading
               ? const CircularProgressIndicator(strokeWidth: 2)
               : const Icon(Icons.add_rounded, size: 34),
         ),
@@ -53,7 +53,7 @@ class _AccountsViewState extends State<AccountsView> {
             ),
             Expanded(
               child: StreamBuilder<List<Account>>(
-                stream: controller.watchAccounts(),
+                stream: viewModel.watchAccounts(),
                 builder:
                     (
                       BuildContext context,
@@ -120,7 +120,7 @@ class _AccountsViewState extends State<AccountsView> {
                                   account: account,
                                   onDelete: account.isPrimary
                                       ? null
-                                      : () => controller.deleteAccount(
+                                      : () => viewModel.deleteAccount(
                                           account.id,
                                         ),
                                 ),

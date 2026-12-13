@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/auth_controller.dart';
+import '../view_models/auth_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 
@@ -16,7 +16,7 @@ class AuthLandingView extends StatelessWidget {
   }
 
   Future<void> _signInWithGoogle(BuildContext context) async {
-    final AuthController auth = AppScope.of(context).authController;
+    final AuthViewModel auth = AppScope.of(context).authViewModel;
     await auth.signInWithGoogle();
     if (!context.mounted) {
       return;

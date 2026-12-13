@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../controllers/category_controller.dart';
+import '../view_models/category_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 import 'widgets/app_menu_button.dart';
@@ -110,9 +110,9 @@ class _CategoriesViewState extends State<CategoriesView> {
   bool get _canSubmit => _nameController.text.trim().isNotEmpty;
 
   Future<void> _submit() async {
-    final CategoryController controller = AppScope.of(
+    final CategoryViewModel viewModel = AppScope.of(
       context,
-    ).categoryController;
+    ).categoryViewModel;
     final _CategoryIconOption icon = _categoryIcons[_selectedIconIndex];
     final Color color = _categoryColors[_selectedColorIndex];
     final double? plannedAmount = _isExpense
@@ -129,7 +129,7 @@ class _CategoriesViewState extends State<CategoriesView> {
       return;
     }
 
-    await controller.createCategory(
+    await viewModel.createCategory(
       name: _nameController.text.trim(),
       entryType: _isExpense ? 'expense' : 'income',
       iconName: icon.iconName,
@@ -144,10 +144,10 @@ class _CategoriesViewState extends State<CategoriesView> {
     if (!mounted) {
       return;
     }
-    if (controller.errorMessage != null) {
+    if (viewModel.errorMessage != null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(controller.errorMessage!)));
+      ).showSnackBar(SnackBar(content: Text(viewModel.errorMessage!)));
       return;
     }
 

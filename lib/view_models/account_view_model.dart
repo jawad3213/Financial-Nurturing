@@ -5,8 +5,8 @@ import '../models/repositories/account_repository.dart';
 import '../services/supabase/supabase_auth_service.dart';
 
 /// Manages the account list, creation, and updates.
-class AccountController extends ChangeNotifier {
-  AccountController({
+class AccountViewModel extends ChangeNotifier {
+  AccountViewModel({
     required SupabaseAuthService authService,
     required AccountRepository accountRepository,
   }) : _authService = authService,

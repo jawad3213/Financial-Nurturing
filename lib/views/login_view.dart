@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
-import '../controllers/auth_controller.dart';
+import '../view_models/auth_view_model.dart';
 import 'widgets/auth_layout.dart';
 
 class LoginView extends StatefulWidget {
@@ -32,7 +32,7 @@ class _LoginViewState extends State<LoginView> {
       return;
     }
 
-    final AuthController auth = AppScope.of(context).authController;
+    final AuthViewModel auth = AppScope.of(context).authViewModel;
 
     await auth.signIn(
       email: _emailController.text.trim(),
@@ -69,7 +69,7 @@ class _LoginViewState extends State<LoginView> {
       return;
     }
 
-    final AuthController auth = AppScope.of(context).authController;
+    final AuthViewModel auth = AppScope.of(context).authViewModel;
     await auth.resetPassword(email);
     if (!mounted) {
       return;
@@ -85,7 +85,7 @@ class _LoginViewState extends State<LoginView> {
   }
 
   Future<void> _signInWithGoogle() async {
-    final AuthController auth = AppScope.of(context).authController;
+    final AuthViewModel auth = AppScope.of(context).authViewModel;
     await auth.signInWithGoogle();
     if (!mounted) {
       return;
@@ -106,7 +106,7 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   Widget build(BuildContext context) {
-    final AuthController auth = AppScope.of(context).authController;
+    final AuthViewModel auth = AppScope.of(context).authViewModel;
 
     return ListenableBuilder(
       listenable: auth,

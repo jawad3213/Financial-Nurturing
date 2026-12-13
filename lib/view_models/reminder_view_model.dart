@@ -4,8 +4,8 @@ import '../models/app_database.dart';
 import '../models/repositories/reminder_repository.dart';
 import '../services/supabase/supabase_auth_service.dart';
 
-class ReminderController extends ChangeNotifier {
-  ReminderController({
+class ReminderViewModel extends ChangeNotifier {
+  ReminderViewModel({
     required SupabaseAuthService authService,
     required ReminderRepository reminderRepository,
   }) : _authService = authService,

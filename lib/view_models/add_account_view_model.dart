@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../models/repositories/account_repository.dart';
 import '../services/supabase/supabase_auth_service.dart';
 
-class AddAccountController extends ChangeNotifier {
-  AddAccountController({
+class AddAccountViewModel extends ChangeNotifier {
+  AddAccountViewModel({
     required SupabaseAuthService authService,
     required AccountRepository accountRepository,
   }) : _authService = authService,

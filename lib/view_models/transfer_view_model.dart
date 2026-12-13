@@ -4,8 +4,8 @@ import '../models/app_database.dart';
 import '../models/repositories/transfer_repository.dart';
 import '../services/supabase/supabase_auth_service.dart';
 
-class TransferController extends ChangeNotifier {
-  TransferController({
+class TransferViewModel extends ChangeNotifier {
+  TransferViewModel({
     required SupabaseAuthService authService,
     required TransferRepository transferRepository,
   }) : _authService = authService,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/auth_controller.dart';
+import '../view_models/auth_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 
@@ -22,7 +22,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
     super.dispose();
   }
 
-  Future<void> _submit(AuthController controller) async {
+  Future<void> _submit(AuthViewModel viewModel) async {
     final String password = _passwordController.text;
     if (password.length < 8 || password != _confirmationController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -35,22 +35,22 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
       return;
     }
 
-    await controller.updatePassword(password);
-    if (!mounted || controller.errorMessage != null) {
+    await viewModel.updatePassword(password);
+    if (!mounted || viewModel.errorMessage != null) {
       return;
     }
-    AppScope.of(context).appBootstrapController.markPasswordRecoveryCompleted();
+    AppScope.of(context).appBootstrapViewModel.markPasswordRecoveryCompleted();
     Navigator.of(context).pushNamedAndRemoveUntil('/dashboard', (_) => false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final AuthController controller = AppScope.of(context).authController;
+    final AuthViewModel viewModel = AppScope.of(context).authViewModel;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Nouveau mot de passe')),
       body: ListenableBuilder(
-        listenable: controller,
+        listenable: viewModel,
         builder: (BuildContext context, Widget? child) => ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: <Widget>[
@@ -67,19 +67,19 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                 labelText: 'Confirmer le mot de passe',
               ),
             ),
-            if (controller.errorMessage != null) ...<Widget>[
+            if (viewModel.errorMessage != null) ...<Widget>[
               const SizedBox(height: AppSpacing.md),
               Text(
-                controller.errorMessage!,
+                viewModel.errorMessage!,
                 style: const TextStyle(color: AppColors.error),
               ),
             ],
             const SizedBox(height: AppSpacing.lg),
             FilledButton(
-              onPressed: controller.isLoading
+              onPressed: viewModel.isLoading
                   ? null
-                  : () => _submit(controller),
-              child: controller.isLoading
+                  : () => _submit(viewModel),
+              child: viewModel.isLoading
                   ? const CircularProgressIndicator(strokeWidth: 2)
                   : const Text('Mettre a jour'),
             ),

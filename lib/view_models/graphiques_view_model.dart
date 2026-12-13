@@ -9,8 +9,8 @@ enum GraphEntryFilter { general, expenses, income }
 
 enum GraphGrouping { year, month, week, day }
 
-class GraphiquesController extends ChangeNotifier {
-  GraphiquesController({
+class GraphiquesViewModel extends ChangeNotifier {
+  GraphiquesViewModel({
     required SupabaseAuthService authService,
     required AccountRepository accountRepository,
     required FinancialEntryRepository entryRepository,

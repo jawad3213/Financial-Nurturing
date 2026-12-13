@@ -4,8 +4,8 @@ import '../services/local/local_database_service.dart';
 import '../services/supabase/supabase_auth_service.dart';
 import '../services/sync/sync_service.dart';
 
-class SettingsController extends ChangeNotifier {
-  SettingsController({
+class SettingsViewModel extends ChangeNotifier {
+  SettingsViewModel({
     required SupabaseAuthService authService,
     required LocalDatabaseService localDatabaseService,
     required SyncService syncService,

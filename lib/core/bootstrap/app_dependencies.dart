@@ -1,14 +1,15 @@
-import '../../controllers/account_controller.dart';
-import '../../controllers/app_bootstrap_controller.dart';
-import '../../controllers/auth_controller.dart';
-import '../../controllers/category_controller.dart';
-import '../../controllers/dashboard_controller.dart';
-import '../../controllers/onboarding_controller.dart';
-import '../../controllers/graphiques_controller.dart';
-import '../../controllers/reminder_controller.dart';
-import '../../controllers/settings_controller.dart';
-import '../../controllers/transaction_controller.dart';
-import '../../controllers/transfer_controller.dart';
+import '../../view_models/account_view_model.dart';
+import '../../view_models/add_account_view_model.dart';
+import '../../view_models/app_bootstrap_view_model.dart';
+import '../../view_models/auth_view_model.dart';
+import '../../view_models/category_view_model.dart';
+import '../../view_models/dashboard_view_model.dart';
+import '../../view_models/onboarding_view_model.dart';
+import '../../view_models/graphiques_view_model.dart';
+import '../../view_models/reminder_view_model.dart';
+import '../../view_models/settings_view_model.dart';
+import '../../view_models/transaction_view_model.dart';
+import '../../view_models/transfer_view_model.dart';
 import '../../models/app_database.dart';
 import '../../models/repositories/account_repository.dart';
 import '../../models/repositories/bootstrap_repository.dart';
@@ -38,17 +39,17 @@ class AppDependencies {
     required this.onboardingRepository,
     required this.reminderRepository,
     required this.transferRepository,
-    required this.appBootstrapController,
-    required this.authController,
-    required this.dashboardController,
-    required this.transactionController,
-    required this.accountController,
-    required this.categoryController,
-    required this.onboardingController,
-    required this.reminderController,
-    required this.transferController,
-    required this.graphiquesController,
-    required this.settingsController,
+    required this.appBootstrapViewModel,
+    required this.authViewModel,
+    required this.dashboardViewModel,
+    required this.transactionViewModel,
+    required this.accountViewModel,
+    required this.categoryViewModel,
+    required this.onboardingViewModel,
+    required this.reminderViewModel,
+    required this.transferViewModel,
+    required this.graphiquesViewModel,
+    required this.settingsViewModel,
   });
 
   final AppDatabase database;
@@ -64,15 +65,24 @@ class AppDependencies {
   final OnboardingRepository onboardingRepository;
   final ReminderRepository reminderRepository;
   final TransferRepository transferRepository;
-  final AppBootstrapController appBootstrapController;
-  final AuthController authController;
-  final DashboardController dashboardController;
-  final TransactionController transactionController;
-  final AccountController accountController;
-  final CategoryController categoryController;
-  final OnboardingController onboardingController;
-  final ReminderController reminderController;
-  final TransferController transferController;
-  final GraphiquesController graphiquesController;
-  final SettingsController settingsController;
+  final AppBootstrapViewModel appBootstrapViewModel;
+  final AuthViewModel authViewModel;
+  final DashboardViewModel dashboardViewModel;
+  final TransactionViewModel transactionViewModel;
+  final AccountViewModel accountViewModel;
+  final CategoryViewModel categoryViewModel;
+  final OnboardingViewModel onboardingViewModel;
+  final ReminderViewModel reminderViewModel;
+  final TransferViewModel transferViewModel;
+  final GraphiquesViewModel graphiquesViewModel;
+  final SettingsViewModel settingsViewModel;
+
+  /// Creates a fresh view model for the add-account screen, which owns and
+  /// disposes it.
+  AddAccountViewModel createAddAccountViewModel() {
+    return AddAccountViewModel(
+      authService: authService,
+      accountRepository: accountRepository,
+    );
+  }
 }

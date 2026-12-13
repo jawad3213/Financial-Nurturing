@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../controllers/dashboard_controller.dart';
+import '../view_models/dashboard_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 import 'widgets/app_drawer.dart';
@@ -27,14 +27,14 @@ class _DashboardViewState extends State<DashboardView> {
       return;
     }
     _initialized = true;
-    AppScope.of(context).dashboardController.initialize();
+    AppScope.of(context).dashboardViewModel.initialize();
   }
 
   @override
   Widget build(BuildContext context) {
-    final DashboardController controller = AppScope.of(
+    final DashboardViewModel viewModel = AppScope.of(
       context,
-    ).dashboardController;
+    ).dashboardViewModel;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -50,16 +50,16 @@ class _DashboardViewState extends State<DashboardView> {
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
-          listenable: controller,
+          listenable: viewModel,
           builder: (BuildContext context, Widget? child) {
             return Column(
               children: <Widget>[
                 _DashboardHeader(
-                  controller: controller,
+                  viewModel: viewModel,
                   onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
                 ),
                 Expanded(
-                  child: controller.isLoading
+                  child: viewModel.isLoading
                       ? const Center(
                           child: CircularProgressIndicator(
                             color: _DashboardColors.mint,
@@ -67,13 +67,13 @@ class _DashboardViewState extends State<DashboardView> {
                         )
                       : RefreshIndicator(
                           color: _DashboardColors.mint,
-                          onRefresh: controller.initialize,
+                          onRefresh: viewModel.initialize,
                           child: ListView(
                             padding: const EdgeInsets.fromLTRB(14, 0, 14, 96),
                             children: <Widget>[
-                              _AnalyticsCard(controller: controller),
+                              _AnalyticsCard(viewModel: viewModel),
                               const SizedBox(height: 7),
-                              _CategoryList(controller: controller),
+                              _CategoryList(viewModel: viewModel),
                             ],
                           ),
                         ),
@@ -88,9 +88,9 @@ class _DashboardViewState extends State<DashboardView> {
 }
 
 class _DashboardHeader extends StatelessWidget {
-  const _DashboardHeader({required this.controller, required this.onMenuTap});
+  const _DashboardHeader({required this.viewModel, required this.onMenuTap});
 
-  final DashboardController controller;
+  final DashboardViewModel viewModel;
   final VoidCallback onMenuTap;
 
   @override
@@ -129,7 +129,7 @@ class _DashboardHeader extends StatelessWidget {
                 ],
               ),
               Text(
-                controller.balanceSummary.compactLabel,
+                viewModel.balanceSummary.compactLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -152,15 +152,15 @@ class _DashboardHeader extends StatelessWidget {
           ),
         ),
       ],
-      bottom: _EntryTypeTabs(controller: controller),
+      bottom: _EntryTypeTabs(viewModel: viewModel),
     );
   }
 }
 
 class _EntryTypeTabs extends StatelessWidget {
-  const _EntryTypeTabs({required this.controller});
+  const _EntryTypeTabs({required this.viewModel});
 
-  final DashboardController controller;
+  final DashboardViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -169,15 +169,15 @@ class _EntryTypeTabs extends StatelessWidget {
         Expanded(
           child: _EntryTypeTab(
             label: 'DEPENSES',
-            selected: controller.showingExpenses,
-            onTap: () => controller.setEntryType('expense'),
+            selected: viewModel.showingExpenses,
+            onTap: () => viewModel.setEntryType('expense'),
           ),
         ),
         Expanded(
           child: _EntryTypeTab(
             label: 'REVENUS',
-            selected: !controller.showingExpenses,
-            onTap: () => controller.setEntryType('income'),
+            selected: !viewModel.showingExpenses,
+            onTap: () => viewModel.setEntryType('income'),
           ),
         ),
       ],
@@ -231,9 +231,9 @@ class _EntryTypeTab extends StatelessWidget {
 }
 
 class _AnalyticsCard extends StatelessWidget {
-  const _AnalyticsCard({required this.controller});
+  const _AnalyticsCard({required this.viewModel});
 
-  final DashboardController controller;
+  final DashboardViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -250,11 +250,11 @@ class _AnalyticsCard extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          _PeriodSelector(controller: controller),
+          _PeriodSelector(viewModel: viewModel),
           const SizedBox(height: 6),
-          _DateNavigator(controller: controller),
+          _DateNavigator(viewModel: viewModel),
           const SizedBox(height: 8),
-          _DonutChart(controller: controller),
+          _DonutChart(viewModel: viewModel),
         ],
       ),
     );
@@ -262,9 +262,9 @@ class _AnalyticsCard extends StatelessWidget {
 }
 
 class _PeriodSelector extends StatelessWidget {
-  const _PeriodSelector({required this.controller});
+  const _PeriodSelector({required this.viewModel});
 
-  final DashboardController controller;
+  final DashboardViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -278,12 +278,12 @@ class _PeriodSelector extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: periods.map(((String, String) period) {
-        final bool selected = controller.periodLabel == period.$1;
+        final bool selected = viewModel.periodLabel == period.$1;
         return InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: period.$1 == 'Periode'
               ? () => _chooseCustomPeriod(context)
-              : () => controller.setPeriod(period.$1),
+              : () => viewModel.setPeriod(period.$1),
           child: Container(
             constraints: const BoxConstraints(minHeight: 38),
             padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -318,20 +318,20 @@ class _PeriodSelector extends StatelessWidget {
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
       initialDateRange: DateTimeRange(
-        start: controller.periodStart,
-        end: controller.periodEnd.subtract(const Duration(days: 1)),
+        start: viewModel.periodStart,
+        end: viewModel.periodEnd.subtract(const Duration(days: 1)),
       ),
     );
     if (range != null) {
-      controller.setCustomPeriod(range.start, range.end);
+      viewModel.setCustomPeriod(range.start, range.end);
     }
   }
 }
 
 class _DateNavigator extends StatelessWidget {
-  const _DateNavigator({required this.controller});
+  const _DateNavigator({required this.viewModel});
 
-  final DashboardController controller;
+  final DashboardViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -342,7 +342,7 @@ class _DateNavigator extends StatelessWidget {
           height: 44,
           child: IconButton(
             tooltip: 'Periode precedente',
-            onPressed: controller.previousPeriod,
+            onPressed: viewModel.previousPeriod,
             icon: const Icon(
               Icons.chevron_left_rounded,
               color: _DashboardColors.muted,
@@ -351,7 +351,7 @@ class _DateNavigator extends StatelessWidget {
         ),
         Expanded(
           child: Text(
-            _formatRange(controller.periodStart, controller.periodEnd),
+            _formatRange(viewModel.periodStart, viewModel.periodEnd),
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: _DashboardColors.muted,
@@ -365,7 +365,7 @@ class _DateNavigator extends StatelessWidget {
           height: 44,
           child: IconButton(
             tooltip: 'Periode suivante',
-            onPressed: controller.nextPeriod,
+            onPressed: viewModel.nextPeriod,
             icon: const Icon(
               Icons.chevron_right_rounded,
               color: _DashboardColors.muted,
@@ -404,20 +404,20 @@ class _DateNavigator extends StatelessWidget {
 }
 
 class _DonutChart extends StatelessWidget {
-  const _DonutChart({required this.controller});
+  const _DonutChart({required this.viewModel});
 
-  final DashboardController controller;
+  final DashboardViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = controller.showingExpenses
+    final Color accent = viewModel.showingExpenses
         ? _DashboardColors.expense
         : _DashboardColors.income;
     return Semantics(
       label:
-          '${controller.showingExpenses ? 'Depenses' : 'Revenus'}: '
-          '${_formatAmount(controller.selectedPeriodTotal)} '
-          '${controller.currencyCode}',
+          '${viewModel.showingExpenses ? 'Depenses' : 'Revenus'}: '
+          '${_formatAmount(viewModel.selectedPeriodTotal)} '
+          '${viewModel.currencyCode}',
       child: SizedBox(
         width: 190,
         height: 190,
@@ -427,7 +427,7 @@ class _DonutChart extends StatelessWidget {
             CustomPaint(
               size: const Size.square(190),
               painter: _DonutPainter(
-                values: controller.selectedCategoryBreakdown
+                values: viewModel.selectedCategoryBreakdown
                     .map((CategorySummary item) => item.amount)
                     .toList(),
                 accent: accent,
@@ -445,8 +445,8 @@ class _DonutChart extends StatelessWidget {
                 ),
               ),
               child: Text(
-                '${_formatAmount(controller.selectedPeriodTotal)} '
-                '${controller.currencyCode}',
+                '${_formatAmount(viewModel.selectedPeriodTotal)} '
+                '${viewModel.currencyCode}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: _DashboardColors.primaryText,
@@ -463,14 +463,14 @@ class _DonutChart extends StatelessWidget {
 }
 
 class _CategoryList extends StatelessWidget {
-  const _CategoryList({required this.controller});
+  const _CategoryList({required this.viewModel});
 
-  final DashboardController controller;
+  final DashboardViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
     final List<CategorySummary> categories =
-        controller.selectedCategoryBreakdown;
+        viewModel.selectedCategoryBreakdown;
     if (categories.isEmpty) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
@@ -479,7 +479,7 @@ class _CategoryList extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
-          controller.showingExpenses
+          viewModel.showingExpenses
               ? 'Aucune dépense pour cette période.'
               : 'Aucun revenu pour cette période.',
           textAlign: TextAlign.center,
@@ -488,8 +488,8 @@ class _CategoryList extends StatelessWidget {
       );
     }
 
-    final double total = controller.selectedPeriodTotal;
-    final Color accent = controller.showingExpenses
+    final double total = viewModel.selectedPeriodTotal;
+    final Color accent = viewModel.showingExpenses
         ? _DashboardColors.expense
         : _DashboardColors.income;
     return Column(
@@ -499,7 +499,7 @@ class _CategoryList extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 6),
           child: _CategoryRow(
             category: category,
-            currencyCode: controller.currencyCode,
+            currencyCode: viewModel.currencyCode,
             ratio: ratio,
             accent: accent,
           ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/calculator_controller.dart';
+import '../view_models/calculator_view_model.dart';
 import '../core/design_system/app_design_system.dart';
 import 'widgets/app_menu_button.dart';
 
@@ -19,17 +19,17 @@ class CalculatorView extends StatefulWidget {
 }
 
 class _CalculatorViewState extends State<CalculatorView> {
-  late final CalculatorController _controller;
+  late final CalculatorViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
-    _controller = CalculatorController(initialValue: widget.initialValue);
+    _viewModel = CalculatorViewModel(initialValue: widget.initialValue);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _viewModel.dispose();
     super.dispose();
   }
 
@@ -43,7 +43,7 @@ class _CalculatorViewState extends State<CalculatorView> {
             _CalculatorHeader(
               onBack: () => Navigator.of(context).pop(),
               onUseValue: () {
-                final double? value = _controller.value;
+                final double? value = _viewModel.value;
                 if (value != null) {
                   Navigator.of(context).pop(value.abs());
                 }
@@ -51,18 +51,18 @@ class _CalculatorViewState extends State<CalculatorView> {
             ),
             Expanded(
               child: ListenableBuilder(
-                listenable: _controller,
+                listenable: _viewModel,
                 builder: (BuildContext context, Widget? child) {
                   return Column(
                     children: <Widget>[
                       Expanded(
                         child: _CalculatorDisplay(
-                          history: _controller.history,
-                          display: _controller.display,
+                          history: _viewModel.history,
+                          display: _viewModel.display,
                           currencyCode: widget.currencyCode,
                         ),
                       ),
-                      _CalculatorKeypad(controller: _controller),
+                      _CalculatorKeypad(viewModel: _viewModel),
                     ],
                   );
                 },
@@ -186,54 +186,54 @@ class _CalculatorDisplay extends StatelessWidget {
 }
 
 class _CalculatorKeypad extends StatelessWidget {
-  const _CalculatorKeypad({required this.controller});
+  const _CalculatorKeypad({required this.viewModel});
 
-  final CalculatorController controller;
+  final CalculatorViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
     final List<_CalculatorKey> keys = <_CalculatorKey>[
-      _CalculatorKey('C', controller.clear, operator: true),
-      _CalculatorKey('+/-', controller.toggleSign, operator: true),
-      _CalculatorKey('%', controller.percent, operator: true),
+      _CalculatorKey('C', viewModel.clear, operator: true),
+      _CalculatorKey('+/-', viewModel.toggleSign, operator: true),
+      _CalculatorKey('%', viewModel.percent, operator: true),
       _CalculatorKey(
         '÷',
-        () => controller.selectOperation(CalculatorOperation.divide),
+        () => viewModel.selectOperation(CalculatorOperation.divide),
         operator: true,
       ),
-      _CalculatorKey('7', () => controller.inputDigit('7')),
-      _CalculatorKey('8', () => controller.inputDigit('8')),
-      _CalculatorKey('9', () => controller.inputDigit('9')),
+      _CalculatorKey('7', () => viewModel.inputDigit('7')),
+      _CalculatorKey('8', () => viewModel.inputDigit('8')),
+      _CalculatorKey('9', () => viewModel.inputDigit('9')),
       _CalculatorKey(
         '×',
-        () => controller.selectOperation(CalculatorOperation.multiply),
+        () => viewModel.selectOperation(CalculatorOperation.multiply),
         operator: true,
       ),
-      _CalculatorKey('4', () => controller.inputDigit('4')),
-      _CalculatorKey('5', () => controller.inputDigit('5')),
-      _CalculatorKey('6', () => controller.inputDigit('6')),
+      _CalculatorKey('4', () => viewModel.inputDigit('4')),
+      _CalculatorKey('5', () => viewModel.inputDigit('5')),
+      _CalculatorKey('6', () => viewModel.inputDigit('6')),
       _CalculatorKey(
         '-',
-        () => controller.selectOperation(CalculatorOperation.subtract),
+        () => viewModel.selectOperation(CalculatorOperation.subtract),
         operator: true,
       ),
-      _CalculatorKey('1', () => controller.inputDigit('1')),
-      _CalculatorKey('2', () => controller.inputDigit('2')),
-      _CalculatorKey('3', () => controller.inputDigit('3')),
+      _CalculatorKey('1', () => viewModel.inputDigit('1')),
+      _CalculatorKey('2', () => viewModel.inputDigit('2')),
+      _CalculatorKey('3', () => viewModel.inputDigit('3')),
       _CalculatorKey(
         '+',
-        () => controller.selectOperation(CalculatorOperation.add),
+        () => viewModel.selectOperation(CalculatorOperation.add),
         operator: true,
       ),
-      _CalculatorKey(',', controller.inputDecimal),
-      _CalculatorKey('0', () => controller.inputDigit('0')),
+      _CalculatorKey(',', viewModel.inputDecimal),
+      _CalculatorKey('0', () => viewModel.inputDigit('0')),
       _CalculatorKey(
         '',
-        controller.backspace,
+        viewModel.backspace,
         operator: true,
         icon: Icons.backspace_outlined,
       ),
-      _CalculatorKey('=', controller.equals, equals: true),
+      _CalculatorKey('=', viewModel.equals, equals: true),
     ];
 
     return Padding(

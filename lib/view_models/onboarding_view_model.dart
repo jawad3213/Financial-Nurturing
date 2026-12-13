@@ -4,8 +4,8 @@ import '../models/repositories/onboarding_repository.dart';
 import '../services/supabase/supabase_auth_service.dart';
 
 /// Manages onboarding state: currency → balance → default seeding → complete.
-class OnboardingController extends ChangeNotifier {
-  OnboardingController({
+class OnboardingViewModel extends ChangeNotifier {
+  OnboardingViewModel({
     required SupabaseAuthService authService,
     required OnboardingRepository onboardingRepository,
   }) : _authService = authService,

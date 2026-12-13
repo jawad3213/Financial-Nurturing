@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../controllers/category_controller.dart';
-import '../controllers/transaction_controller.dart';
+import '../view_models/category_view_model.dart';
+import '../view_models/transaction_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 import '../core/utils/color_utils.dart';
@@ -78,7 +78,7 @@ class _AddTransactionViewState extends State<AddTransactionView> {
     setState(() {});
   }
 
-  Future<void> _submit(TransactionController controller) async {
+  Future<void> _submit(TransactionViewModel viewModel) async {
     final double? amount = double.tryParse(
       _amountController.text.replaceAll(',', '.'),
     );
@@ -91,7 +91,7 @@ class _AddTransactionViewState extends State<AddTransactionView> {
       return;
     }
 
-    await controller.addTransaction(
+    await viewModel.addTransaction(
       accountId: _selectedAccountId!,
       entryType: _isExpense ? 'expense' : 'income',
       amount: amount,
@@ -107,11 +107,11 @@ class _AddTransactionViewState extends State<AddTransactionView> {
     if (!mounted) {
       return;
     }
-    if (!controller.lastSaveSuccess) {
+    if (!viewModel.lastSaveSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            controller.errorMessage ?? "Impossible d'ajouter la transaction.",
+            viewModel.errorMessage ?? "Impossible d'ajouter la transaction.",
           ),
         ),
       );
@@ -290,13 +290,13 @@ class _AddTransactionViewState extends State<AddTransactionView> {
   @override
   Widget build(BuildContext context) {
     final dependencies = AppScope.of(context);
-    final TransactionController transactionController =
-        dependencies.transactionController;
-    final CategoryController categoryController =
-        dependencies.categoryController;
+    final TransactionViewModel transactionViewModel =
+        dependencies.transactionViewModel;
+    final CategoryViewModel categoryViewModel =
+        dependencies.categoryViewModel;
 
     return ListenableBuilder(
-      listenable: transactionController,
+      listenable: transactionViewModel,
       builder: (BuildContext context, Widget? child) {
         return Scaffold(
           backgroundColor: const Color(0xFF171C0B),
@@ -322,7 +322,7 @@ class _AddTransactionViewState extends State<AddTransactionView> {
               ),
               Expanded(
                 child: StreamBuilder<List<db.Account>>(
-                  stream: dependencies.accountController.watchAccounts(),
+                  stream: dependencies.accountViewModel.watchAccounts(),
                   builder:
                       (
                         BuildContext context,
@@ -347,7 +347,7 @@ class _AddTransactionViewState extends State<AddTransactionView> {
                         }
 
                         return StreamBuilder<List<db.Category>>(
-                          stream: categoryController.watchCategories(
+                          stream: categoryViewModel.watchCategories(
                             _isExpense ? 'expense' : 'income',
                           ),
                           builder:
@@ -453,7 +453,7 @@ class _AddTransactionViewState extends State<AddTransactionView> {
                                     ),
                                     const SizedBox(height: AppSpacing.sm),
                                     StreamBuilder<List<db.EntryTag>>(
-                                      stream: transactionController.watchTags(),
+                                      stream: transactionViewModel.watchTags(),
                                       builder:
                                           (
                                             BuildContext context,
@@ -561,12 +561,12 @@ class _AddTransactionViewState extends State<AddTransactionView> {
                                             );
                                           },
                                     ),
-                                    if (transactionController.errorMessage !=
+                                    if (transactionViewModel.errorMessage !=
                                         null) ...<Widget>[
                                       const SizedBox(height: AppSpacing.lg),
                                       _MutedPanel(
                                         message:
-                                            transactionController.errorMessage!,
+                                            transactionViewModel.errorMessage!,
                                         accentColor: const Color(0xFFF06B6B),
                                       ),
                                     ],
@@ -598,10 +598,10 @@ class _AddTransactionViewState extends State<AddTransactionView> {
                   ),
                   textStyle: AppTextStyles.headline.copyWith(fontSize: 18),
                 ),
-                onPressed: transactionController.isLoading
+                onPressed: transactionViewModel.isLoading
                     ? null
-                    : () => _submit(transactionController),
-                child: transactionController.isLoading
+                    : () => _submit(transactionViewModel),
+                child: transactionViewModel.isLoading
                     ? const SizedBox(
                         width: 20,
                         height: 20,

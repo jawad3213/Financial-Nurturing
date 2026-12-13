@@ -18,12 +18,12 @@ class _AccountSelectorDialogState extends State<AccountSelectorDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final accountController = AppScope.of(context).accountController;
+    final accountViewModel = AppScope.of(context).accountViewModel;
     return Dialog(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: StreamBuilder<List<Account>>(
-          stream: accountController.watchAccounts(),
+          stream: accountViewModel.watchAccounts(),
           builder:
               (BuildContext context, AsyncSnapshot<List<Account>> snapshot) {
                 if (snapshot.hasError) {

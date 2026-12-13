@@ -2,17 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/supabase/supabase_auth_service.dart';
-import 'app_bootstrap_controller.dart';
+import 'app_bootstrap_view_model.dart';
 
-class AuthController extends ChangeNotifier {
-  AuthController({
+class AuthViewModel extends ChangeNotifier {
+  AuthViewModel({
     required SupabaseAuthService authService,
-    required AppBootstrapController appBootstrapController,
+    required AppBootstrapViewModel appBootstrapViewModel,
   }) : _authService = authService,
-       _appBootstrapController = appBootstrapController;
+       _appBootstrapViewModel = appBootstrapViewModel;
 
   final SupabaseAuthService _authService;
-  final AppBootstrapController _appBootstrapController;
+  final AppBootstrapViewModel _appBootstrapViewModel;
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -26,6 +26,14 @@ class AuthController extends ChangeNotifier {
   bool get isAuthenticated => _authService.currentUser != null;
   bool get emailConfirmationRequired => _emailConfirmationRequired;
   bool get onboardingRequired => _onboardingRequired;
+
+  /// Name shown in the menu header: the profile's full name, else the email.
+  String get displayName {
+    final User? user = _authService.currentUser;
+    return user?.userMetadata?['full_name'] as String? ??
+        user?.email ??
+        'Utilisateur';
+  }
 
   Future<void> signUp({
     required String fullName,
@@ -67,7 +75,7 @@ class AuthController extends ChangeNotifier {
     await _runGuarded(() async {
       await _authService.signOut();
       _onboardingRequired = false;
-      await _appBootstrapController.refresh();
+      await _appBootstrapViewModel.refresh();
     });
   }
 
@@ -94,8 +102,8 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> _refreshOnboardingState() async {
-    await _appBootstrapController.refresh();
-    _onboardingRequired = _appBootstrapController.onboardingRequired;
+    await _appBootstrapViewModel.refresh();
+    _onboardingRequired = _appBootstrapViewModel.onboardingRequired;
   }
 
   Future<void> _runGuarded(Future<void> Function() action) async {

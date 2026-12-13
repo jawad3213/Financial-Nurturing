@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/reminder_controller.dart';
+import '../view_models/reminder_view_model.dart';
 import '../core/bootstrap/app_scope.dart';
 import '../core/design_system/app_design_system.dart';
 import '../models/app_database.dart';
@@ -20,7 +20,7 @@ class RemindersView extends StatefulWidget {
 class _RemindersViewState extends State<RemindersView> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  Future<void> _showCreateDialog(ReminderController controller) async {
+  Future<void> _showCreateDialog(ReminderViewModel viewModel) async {
     final TextEditingController titleController = TextEditingController();
     final TextEditingController amountController = TextEditingController();
     DateTime startDate = DateTime.now();
@@ -201,7 +201,7 @@ class _RemindersViewState extends State<RemindersView> {
     );
 
     if (create == true && titleController.text.trim().isNotEmpty) {
-      await controller.createReminder(
+      await viewModel.createReminder(
         title: titleController.text.trim(),
         entryType: isExpense ? 'expense' : 'income',
         frequency: frequency,
@@ -219,16 +219,16 @@ class _RemindersViewState extends State<RemindersView> {
 
   @override
   Widget build(BuildContext context) {
-    final ReminderController controller = AppScope.of(
+    final ReminderViewModel viewModel = AppScope.of(
       context,
-    ).reminderController;
+    ).reminderViewModel;
 
     return Scaffold(
       key: _scaffoldKey,
       drawer: const AppDrawer(selectedItem: 'Rappels'),
       backgroundColor: AppColors.background,
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showCreateDialog(controller),
+        onPressed: () => _showCreateDialog(viewModel),
         icon: const Icon(Icons.add_alarm_rounded),
         label: const Text('Creer'),
       ),
@@ -243,7 +243,7 @@ class _RemindersViewState extends State<RemindersView> {
           ),
           Expanded(
             child: StreamBuilder<List<Reminder>>(
-              stream: controller.watchReminders(),
+              stream: viewModel.watchReminders(),
               builder:
                   (
                     BuildContext context,
@@ -280,13 +280,13 @@ class _RemindersViewState extends State<RemindersView> {
                           key: ValueKey<String>(reminder.id),
                           direction: DismissDirection.endToStart,
                           confirmDismiss: (_) async {
-                            final bool deleted = await controller
+                            final bool deleted = await viewModel
                                 .deleteReminder(reminder.id);
                             if (!deleted && context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    controller.errorMessage ??
+                                    viewModel.errorMessage ??
                                         'Impossible de supprimer le rappel.',
                                   ),
                                 ),
